@@ -1,0 +1,16 @@
+# bytecode
+__pycache__/
+*.py[cod]
+
+# environment
+/venv
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+.log*
+
+# env
+.env*
