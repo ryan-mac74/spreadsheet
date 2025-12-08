@@ -23,7 +23,18 @@ class SimpleHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             "/static/codeboot.bundle.css",
             "/static/codeboot.bundle.js",
             "/interface.py",
-            "/spreadsheet.py"
+            "/spreadsheet.py",
+            "/structure.py",
+            "/read_write_file.py",
+            "/th_fichiers.py",
+            "/th_operations_tableaux.py",
+            "/th_structures_tableaux.py",
+            "/th_recursivite.py",
+            "/demo_sem8.py",
+            "/demo_sem9.py",
+            "/demo_sem11.py",
+            "/demo_sem12.py",
+            "/devoir_sem11.py"
         ]:
             file_path = os.path.join(CURRENT_DIR, request_path.lstrip("/"))
 
