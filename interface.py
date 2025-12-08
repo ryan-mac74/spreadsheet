@@ -46,4 +46,4 @@ def clear_stats_button_clicked():
 def group_by_button_clicked():
     pass
 
-init() # démarrer l'application web
+init() # run the web app
