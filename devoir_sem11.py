@@ -1,7 +1,5 @@
 # Source: https://studium.umontreal.ca/pluginfile.php/10758165/mod_resource/content/2/sem11-devoir-solution.html
 
-from demo_sem9 import read_file
-
 # The function split_lines takes a single parameter which is the text
 # contained in a file. It returns an array of texts, each text is the
 # content of the lines of the file.

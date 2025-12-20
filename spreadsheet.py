@@ -1,4 +1,15 @@
-from read_write_file import *
+#  | - - - - - - - - - - - - - - - - - - - - |
+#  |  Projet 2 - Programmation 1 (IFT1015)   |
+#  | RAMAHERISON MAC WAY KIT Ryan, 20306738  | 
+#  |        HUBERT DUBE, 20345239            |
+#  | - - - - - - - - - - - - - - - - - - - - |
+
+# This file is part of the "spreadsheet" program and defines
+# operations on the spreadsheet data like adding or deleting
+# rows/columns, updating cells, saving or loading CSV files,
+# and computing statistics (grouping and summing). These
+# functions are used in "interface.py" to manipulate the
+# datas based on user interactions
 
 def save_data(data, file_path):
     """
@@ -9,7 +20,7 @@ def save_data(data, file_path):
         file_path (str): The path to the CSV file
 
     Returns:
-        list: The saved spreadsheet data
+        str: The saved spreadsheet data in text format
     """
 
     lines = []
@@ -26,7 +37,7 @@ def save_data(data, file_path):
     text = '\n'.join(lines)
     write_file(file_path, text)
 
-    return data
+    return text
 
 def csvtxt_to_data(csvtext):
     """
@@ -108,9 +119,8 @@ def create_new_header_column(header, col_idx):
     if not check_index_validity(header, col_idx, True):
         return None # invalid index
     
-    num_cols = len(header)
     new_header = header.copy()
-    name = 'Colonne ' + str(num_cols+1)
+    name = 'Colonne ' + str(col_idx+1)
     new_header.insert(col_idx, name)
 
     return new_header
@@ -261,22 +271,31 @@ def update_cell(data, row_idx, col_idx, new_value):
         list: The new data with the updated cell    
     """
 
-    if not (check_index_validity(data, row_idx, True) or
-            check_index_validity(data, col_idx)):
-        return None # invalid index
-    
-    num_rows = len(data)
-    new_data = []
+    if type(data[0]) == list:
+        if not check_index_validity(data, col_idx, True):
+            return None # invalid index
 
-    for i in range(num_rows):
-        row_copy = data[i].copy()
-        
-        if i == row_idx:
-            row_copy[col_idx] = new_value
-        
-        new_data.append(row_copy)
+        num_rows = len(data)
+        new_data = []
 
-    return new_data
+        for i in range(num_rows):
+            row_copy = data[i].copy()
+            
+            if i == row_idx:
+                row_copy[col_idx] = new_value
+            
+            new_data.append(row_copy)
+
+        return new_data
+
+    else:
+        if not check_index_validity(data, row_idx):
+            return None # invalid index
+
+        new_data = data.copy()
+        new_data[col_idx] = str(new_value)
+        
+        return new_data
 
 def get_sum(data, col_idx):
     """
@@ -293,16 +312,16 @@ def get_sum(data, col_idx):
     if not check_index_validity(data, col_idx):
         return None # invalid index
     
-    total = 0
-
+    sum = 0
     for row in data:
         val = row[col_idx]
-        val = val.replace(" ", "")
-        
-        if val.isdecimal() or len(val.split('.')) == 2:
-            total += float(val)
 
-    return None
+        if val.isdecimal() or len(val.split('.')) == 2:
+            sum += float(val)
+        else:
+            return 'NaN'
+
+    return sum
 
 def get_group_by(data, col_idx):
     """
@@ -329,13 +348,12 @@ def get_group_by(data, col_idx):
             if group[0][col_idx] == key:
                 group.append(row)
                 break
-        
         else:
             groups.append([row])
 
     return groups
 
-def check_index_validity(tab, index, is_list=False):
+def check_index_validity(tab, index, is_list = False):
     """
     Check if the index is valid for the given tab
     
