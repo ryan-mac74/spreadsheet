@@ -37,7 +37,7 @@ def init():
 # Abstraction procédurale pour aller chercher une cellule.
 # Cette fonction est le lien entre les indexs et le DOM.
 
-# Entrées : index de rangéé, index de colonne
+# Entrées : index de rangée, index de colonne
 # Sortie(s) : champ HTML de la cellule voulue
 
 def cell(index_ran, index_col):
@@ -89,6 +89,10 @@ def cell_editor_pressed(event):
     render_table()
 
 # Abstraction procédurale pour créer un nouveau tableau vide
+# à partir des fonctions 'create_empty_data_header()' et
+# 'create_empty_data()' de spreadsheet.py
+
+# Aucune entrée ni sortie
 
 def new_sheet_button_clicked():
     global data, header
@@ -240,8 +244,8 @@ def group_by_button_clicked():
 
 # Abstraction procédurale pour update le tableau HTML
 
-# On peut analyser ces fonctions simplement en regardant
-# chaque élément HTML
+# On peut analyser ces procédures simplement en regardant
+# chaque élément HTML à créer
 
 # thead : header
 # tbody : data
@@ -297,7 +301,7 @@ def create_tbody(data):
     table.appendChild(tbody)
     
 # Abstraction procédurale pour render seulement un ou des groupes
-# Cette fonction est une variante de render_table()
+# Cette procédure est une variante de render_table()
 
 def render_groups(groups, is_last_row = True):
     table = document.querySelector('#spreadsheet')
@@ -434,4 +438,4 @@ def drop_file(files):
         render_table()
 
 codeboot.add_file_drop_handler(document.querySelector('body'), drop_file)
-init()
+init() # run the web app

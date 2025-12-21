@@ -116,7 +116,7 @@ def create_new_header_column(header, col_idx):
         list: The new header with the new column
     """
 
-    if not check_index_validity(header, col_idx, True):
+    if not check_index_validity(header, col_idx, True, True):
         return None # invalid index
     
     new_header = header.copy()
@@ -138,7 +138,10 @@ def create_new_column(data, col_idx):
         list: The new data with the new column
     """
 
-    if not check_index_validity(data, col_idx):
+    if len(data) == 0:
+        return None
+
+    if not check_index_validity(data, col_idx, False, True):
         return None # invalid index
 
     new_data = []
@@ -163,7 +166,7 @@ def create_new_row(data, row_idx):
         list: The new data with the new row
     """
 
-    if not check_index_validity(data, row_idx, True):
+    if not check_index_validity(data, row_idx, True, True):
         return None # invalid index
 
     num_rows = len(data)
@@ -271,8 +274,11 @@ def update_cell(data, row_idx, col_idx, new_value):
         list: The new data with the updated cell    
     """
 
-    if type(data[0]) == list:
-        if not check_index_validity(data, col_idx, True):
+    if list(data[0]) == data[0]:
+        if not check_index_validity(data, row_idx, True):
+            return None # invalid index
+        
+        if not check_index_validity(data, col_idx):
             return None # invalid index
 
         num_rows = len(data)
@@ -289,7 +295,7 @@ def update_cell(data, row_idx, col_idx, new_value):
         return new_data
 
     else:
-        if not check_index_validity(data, row_idx):
+        if not check_index_validity(data, col_idx, True):
             return None # invalid index
 
         new_data = data.copy()
@@ -312,7 +318,7 @@ def get_sum(data, col_idx):
     if not check_index_validity(data, col_idx):
         return None # invalid index
     
-    sum = 0
+    sum = 0.0
     for row in data:
         val = row[col_idx]
 
@@ -353,7 +359,7 @@ def get_group_by(data, col_idx):
 
     return groups
 
-def check_index_validity(tab, index, is_list = False):
+def check_index_validity(tab, index, is_list = False, allow_len = False):
     """
     Check if the index is valid for the given tab
     
@@ -366,24 +372,104 @@ def check_index_validity(tab, index, is_list = False):
         bool: True if the index is valid, False otherwise
     """
 
-    if len(tab) > 0:
-        if is_list:
-            num = len(tab)
-        
-        else:
-            num = len(tab[0])
-    
+    if index < 0:
+        return False
+
+    if is_list:
+        length = len(tab)
     else:
-        num = 0
+        if len(tab) == 0:
+            length = 0
+        else:
+            length = len(tab[0])
 
-    if index < 0 or index >= num:
-        return False # invalid index
-    
-    return True
+    if allow_len:
+        return index <= length
+    else:
+        return index < length
 
-# TODO: >= 3 tests / function
+# Tests on all functions defined in this script
 
 def spreadsheet_test():
-    pass
+    # csvtxt_to_data
+    assert csvtxt_to_data("a,b,c\n1,2,3") == [["a","b","c"],["1","2","3"]]
+    assert csvtxt_to_data("") == []
+    assert csvtxt_to_data("x,y\n") == [["x","y"]]
 
-spreadsheet_test() # debug functions
+    # create_empty_data_header
+    assert create_empty_data_header(0) == []
+    assert create_empty_data_header(1) == ["Colonne 1"]
+    assert create_empty_data_header(3) == ["Colonne 1","Colonne 2","Colonne 3"]
+
+    # create_empty_data
+    assert create_empty_data(0, 0) == []
+    assert create_empty_data(2, 1) == [["",""]]
+    assert create_empty_data(2, 2) == [["",""],["",""]]
+
+    # create_new_header_column
+    h = ["A","B","C"]
+    assert create_new_header_column(h, 0) == ["Colonne 1","A","B","C"]
+    assert create_new_header_column(h, 2) == ["A","B","Colonne 3","C"]
+    assert create_new_header_column(h, 5) is None
+
+    # create_new_column
+    d = [["1","2"],["3","4"]]
+    assert create_new_column(d, 0) == [["","1","2"],["","3","4"]]
+    assert create_new_column(d, 2) == [["1","2",""],["3","4",""]]
+    assert create_new_column(d, 5) is None
+
+    # create_new_row
+    d = [["a","b"],["c","d"]]
+    assert create_new_row(d, 0) == [["",""],["a","b"],["c","d"]]
+    assert create_new_row(d, 2) == [["a","b"],["c","d"],["",""]]
+    assert create_new_row(d, 5) is None
+
+    # delete_header_column
+    h = ["A","B","C"]
+    assert delete_header_column(h, 0) == ["B","C"]
+    assert delete_header_column(h, 2) == ["A","B"]
+    assert delete_header_column(h, 5) is None
+
+    # delete_column
+    d = [["1","2","3"],["4","5","6"]]
+    assert delete_column(d, 0) == [["2","3"],["5","6"]]
+    assert delete_column(d, 2) == [["1","2"],["4","5"]]
+    assert delete_column(d, 5) is None
+
+    # delete_row
+    d = [["a"],["b"],["c"]]
+    assert delete_row(d, 0) == [["b"],["c"]]
+    assert delete_row(d, 2) == [["a"],["b"]]
+    assert delete_row(d, 5) is None
+
+    # update_cell
+    h = ["A","B"]
+    d = [["1","2"],["3","4"]]
+    assert update_cell(h, 0, 1, "X") == ["A","X"]
+    assert update_cell(h, 0, 0, "Z") == ["Z","B"]
+    assert update_cell(h, 0, 5, "Y") is None
+    assert update_cell(d, 0, 1, "9") == [["1","9"],["3","4"]]
+    assert update_cell(d, 1, 0, "8") == [["1","2"],["8","4"]]
+    assert update_cell(d, 5, 0, "7") is None 
+
+    # get_sum
+    d = [["1","2"],["3","4"]]
+    assert get_sum(d, 0) == 4.0
+    assert get_sum(d, 1) == 6.0
+    assert get_sum([["1"],["x"]], 0) == "NaN"
+
+    # get_group_by
+    d = [["A","1"],["B","1"],["A","2"]]
+    g = get_group_by(d, 0)
+    assert len(g) == 2
+    assert g[0] == [["A","1"],["A","2"]]
+    assert g[1] == [["B","1"]]
+
+    # check_index_validity
+    assert check_index_validity([[1,2],[3,4]], 0) is True
+    assert check_index_validity([[1,2],[3,4]], 2) is False
+    assert check_index_validity([], 0) is False
+
+    print("we are so back")
+
+# spreadsheet_test() # debug functions
