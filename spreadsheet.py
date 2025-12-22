@@ -367,6 +367,7 @@ def check_index_validity(tab, index, is_list = False, allow_len = False):
         tab (list): The tab to check
         index (int): The index to check
         is_list (bool): Whether tab is just a list or a list of list
+        allow_len (bool): Whether len(tab) is included or not
 
     Returns:
         bool: True if the index is valid, False otherwise
